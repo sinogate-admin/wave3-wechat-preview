@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>paste test</title></head>
+<body>
+<div id="ed" contenteditable="true" style="min-height:240px;border:1px solid #999;padding:8px"></div>
+<pre id="out" style="white-space:pre-wrap;font-size:12px"></pre>
+<script>
+const ed = document.getElementById('ed');
+ed.addEventListener('paste', (e) => {
+  const types = Array.from(e.clipboardData.types || []);
+  const html = e.clipboardData.getData('text/html');
+  const plain = e.clipboardData.getData('text/plain');
+  document.getElementById('out').textContent =
+    'TYPES: ' + types.join(', ') +
+    '\nHTML_LEN: ' + html.length +
+    '\nHTML_HEAD: ' + html.slice(0, 300) +
+    '\nPLAIN_LEN: ' + plain.length +
+    '\nPLAIN_HEAD: ' + plain.slice(0, 200) +
+    '\nPLAIN_HAS_AMP: ' + plain.includes('&amp;') +
+    '\nHTML_HAS_STYLE: ' + html.includes('#0f6a5c');
+});
+ed.focus();
+</script>
+</body></html>
