@@ -10,6 +10,39 @@
   </style>
 </head>
 <body>
+
+<div id="copybar" style="position:sticky;top:0;z-index:9;background:#fff;padding:12px 16px;border-bottom:1px solid #d7e3e0;">
+  <button id="copybtn" type="button" style="font-size:18px;padding:10px 18px;">复制到公众号</button>
+  <span id="copystatus" style="margin-left:12px;font-size:14px;color:#0f6a5c;"></span>
+</div>
+<script>
+document.getElementById('copybtn').addEventListener('click', async () => {
+  const article = document.getElementById('wechat-article');
+  const status = document.getElementById('copystatus');
+  const range = document.createRange();
+  range.selectNode(article);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  if (!ok && navigator.clipboard && window.ClipboardItem) {
+    try {
+      const html = '<html><body><!--StartFragment-->' + article.outerHTML + '<!--EndFragment--></body></html>';
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], {type: 'text/html'}),
+        'text/plain': new Blob([article.innerText], {type: 'text/plain'})
+      })]);
+      ok = true;
+    } catch (e) {
+      status.textContent = '复制失败';
+      return;
+    }
+  }
+  status.textContent = ok ? '已复制' : '复制失败';
+});
+</script>
+
   <div class="canvas">
 <section id="wechat-article" style="max-width: 677px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; font-size: 15px; line-height: 1.85; color: #2b3440; letter-spacing: 0.4px; word-break: break-word;">
 <section style="background-color: #f4f8f7; border-left: 3px solid #0f6a5c; border-radius: 6px; padding: 14px 16px; margin: 0 0 22px 0;">
