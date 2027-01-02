@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>深空渡第五波青瓷预览</title>
+</head>
+<body>
+<div id="copybar" style="position:sticky;top:0;z-index:9;background:#fff;padding:12px 16px;border-bottom:1px solid #d7e3e0;">
+  <button id="copybtn" type="button" style="font-size:18px;padding:10px 18px;">复制到公众号</button>
+  <span id="copystatus" style="margin-left:12px;font-size:14px;color:#0f6a5c;"></span>
+</div>
+<div class="canvas" style="max-width:720px;margin:24px auto;background:#fff;padding:28px 24px;">
+<section id="wechat-article" style="max-width: 677px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; font-size: 15px; line-height: 1.85; color: #2b3440; letter-spacing: 0.4px; word-break: break-word;">
+<section style="background-color: #f4f8f7; border-left: 3px solid #0f6a5c; border-radius: 6px; padding: 14px 16px; margin: 0 0 22px 0;">
+<p style="margin: 0 0 10px 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;">上一篇（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">v0.3.3</code>）我们分享了如何给 DeepSeek Harness（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">dsh</code>）加上看图外挂、批量出图和视频尾帧续拍。插件发出去后，我们在真实做 <strong style="color: #14212b;">AI 漫剧</strong> 和 <strong style="color: #14212b;">电商商品图</strong> 的场景里跑了一整轮，很快发现一个很现实的问题：</p>
+<p style="margin: 0 0 10px 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;"><strong style="color: #14212b;">让 AI 学会“画一张图”或“生成一段视频”很容易，但让它稳定跑完一整套商用出片流程，中间全是坑。</strong></p>
+<p style="margin: 0 0 10px 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;">不管是做短片还是做电商，直接让大模型自由发挥，最常遇到四个翻车点：</p>
+<p style="margin: 0 0 6px 0; font-size: 14px; line-height: 1.75; color: #3c4a57; text-align: left;"><strong style="color: #0f6a5c;">1. </strong><strong style="color: #14212b;">一上来就瞎拍，不给人把关</strong>：刚说完想法，AI 跳过选角色、定分镜直接开拍视频，结果角色不对版，时间算力全白费；</p>
+<p style="margin: 0 0 6px 0; font-size: 14px; line-height: 1.75; color: #3c4a57; text-align: left;"><strong style="color: #0f6a5c;">2. </strong><strong style="color: #14212b;">镜头一换就变脸</strong>：第 1 镜和第 2 镜分开出片时，主角的衣服、围巾、色调全变了；就算抽尾帧续拍，如果上一镜结尾镜头还在乱晃，接上去照样穿帮；</p>
+<p style="margin: 0 0 6px 0; font-size: 14px; line-height: 1.75; color: #3c4a57; text-align: left;"><strong style="color: #0f6a5c;">3. </strong><strong style="color: #14212b;">AI 根本“看不见”自己拍的视频</strong>：视频生成完是一个 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">.mp4</code> 文件，AI 看不到画面到底崩没崩，只能盲目往下一步交差；</p>
+<p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.75; color: #3c4a57; text-align: left;"><strong style="color: #0f6a5c;">4. </strong><strong style="color: #14212b;">细节总差临门一脚</strong>：电商图动不动乱加假水印和乱码文字；两段 4 秒视频拼在一起经常多出零点几秒的尾巴，还得自己拖进剪辑软件手动修；甚至模型偶尔传错一次参数格式，整个流程就卡住了。</p>
+<p style="margin: 0 0 10px 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;">为了把这些坑一次性填平，我们把开源插件 <strong style="color: #14212b;"><code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">@sinogate/dsh-plugin-shenkongdu</code></strong> 升级到了 <strong style="color: #14212b;"><code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">v0.4.5</code></strong>。核心做法不是堆砌复杂按钮，而是<strong style="color: #14212b;">把专业的漫剧制片流程和电商出图规范，做成 4 套内置“场景剧本”（Agent Skill）装进插件</strong>，再在底层补齐透明选模、自动看图验货、尾帧续拍和容错兜底。</p>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;">下面用两次完整实测，拆解它为什么能“一句人话稳稳出片”，以及背后是怎么实现的。</p>
+</section>
+<section style="margin: 26px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2ece9;"><span style="display: inline-block; background-color: #0f6a5c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle;">01</span><span style="font-size: 17px; font-weight: 700; color: #14212b; vertical-align: middle;">一、核心思路：把行业 SOP 写成“按需加载的场景剧本”（Skill 架构）</span></section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">很多人想让 AI 干活规范，第一反应是每次复制粘贴几千字的长提示词。但这样做既麻烦，又会拖慢响应速度、打断上下文缓存。</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">在 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">v0.4.5</code> 里，我们利用 DSH 的原生 Skill 机制，在插件里直接预置了 4 套独立场景规范：</p>
+<section style="background-color: #f8faf9; border: 1px solid #e2ece9; border-radius: 8px; padding: 12px 14px; margin: 0 0 20px 0;">
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">AI 漫剧制片流水线</strong>（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">shenkongdu-short-drama</code>）</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">电商视觉主图与商品短视频</strong>（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">shenkongdu-ecommerce-studio</code>）</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">多模型交叉代码评审</strong>（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">shenkongdu-code-review-arena</code>）</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">通用多模态选型规范</strong>（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">shenkongdu-multimodal-studio</code>）</p>
+</section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">从工程角度看，这套设计有三个关键好处：</p>
+<section style="background-color: #f8faf9; border: 1px solid #e2ece9; border-radius: 8px; padding: 12px 14px; margin: 0 0 20px 0;">
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">1. </strong><strong style="color: #14212b;">平时零负担，用时自动挂载</strong>：日常聊天时不占上下文，只有当你说出“按漫剧工作流”或“按电商视觉工作流”时才按需激活对应流程，实测全程主会话 <strong style="color: #14212b;">上下文缓存命中率依然稳在 95%</strong>；</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">2. </strong><strong style="color: #14212b;">强制“先确认分镜与模型、再开机”</strong>：我们在漫剧与电商视频流程里写死了人工确认关卡——第一轮只允许出分镜表、角色定妆图，并<strong style="color: #14212b;">高亮 1 个推荐默认模型 + 按品牌分组列出全部在线可用模型与实时单价</strong>供用户拍板，<strong style="color: #14212b;">用户没点头前严禁调用视频接口</strong>；一旦选定模型，本片后续所有镜头默认全程沿用，既透明又不重复打扰；</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">3. </strong><strong style="color: #14212b;">流程与具体模型解耦</strong>：规范里只规定“先定妆、再首帧、再验收、再续拍”的制片纪律，具体可用模型由插件实时拉取目录决定，后续上新模型无需改写流程。</p>
+</section>
+<section style="margin: 26px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2ece9;"><span style="display: inline-block; background-color: #0f6a5c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle;">02</span><span style="font-size: 17px; font-weight: 700; color: #14212b; vertical-align: middle;">二、实测一：AI 漫剧全自动流水线（从一句话到 8 秒带声成片）</span></section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">我们在 DSH 对话框里只输入了一句大白话：</p>
+<section style="background-color: #f4f8f7; border-left: 3px solid #0f6a5c; border-radius: 6px; padding: 12px 16px; margin: 0 0 18px 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;">「按深空渡 AI 漫剧工作流，帮我策划并拍一段 2 镜头的治愈系宫崎骏水彩短片：主角是『戴蓝色围巾的橘猫旅人』，第 1 镜在夕阳下的海边石阶眺望远方，第 2 镜用尾帧续拍它转身朝镜头跑来。先给我看分镜表和角色定妆候选图（2 张拼网格），我确认后再用 480P / 4 秒拍视频。」</section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">激活漫剧工作流后，AI 完全像一个小制片团队一样，按 4 步稳步推进：</p>
+<p style="margin: 16px 0 10px 0; padding-left: 10px; border-left: 3px solid #0f6a5c; font-size: 15.5px; font-weight: 700; color: #0f6a5c; line-height: 1.4; text-align: left;">第 1 步：先出分镜表 + 角色定妆二选一（确认前绝不开拍）</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">第一轮 AI 没有直接出视频，而是先写好了精确到秒的 2 镜分镜表（动作节奏、镜头推拉、冷暖光影、海浪与猫叫音效），还特意在第 1 镜最后 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">0.5 秒</code> 安排了“镜头缓慢收稳”，为下一镜续拍留好衔接位；同时并发画出 2 张橘猫旅人定妆图，自动拼成网格让你挑：</p>
+<p style="margin: 16px 0 6px 0; text-align: center;"><img src="https://mmecoa.qpic.cn/sz_mmecoa_jpg/4sR2aAIpYVvnduXiaKBW9Y8God1G5PHWic9m8UgAUrrjBmBsVqVzQiclDySAVzia9B7rIt1wDnDhjkUM9s4E7LPGaqXldmTibhIudJjEbiceXxBfQ/640?wx_fmt=jpeg&amp;from=appmsg" alt="橘猫旅人角色定妆候选网格" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2ece9; display: block; margin: 0 auto;" /></p>
+<p style="text-align: center; font-size: 12.5px; color: #7a8a99; margin: 0 0 18px 0;">▲ 图 1：橘猫旅人角色定妆候选网格</p>
+<p style="margin: 16px 0 10px 0; padding-left: 10px; border-left: 3px solid #0f6a5c; font-size: 15.5px; font-weight: 700; color: #0f6a5c; line-height: 1.4; text-align: left;">第 2 步：锁定主角穿搭 → 先出高清首帧并自动验货</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">我们只回了一句：「选方案 B，按 2 镜 × 4 秒、480P、16:9 直接开拍！」</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">如果直接拿文字去拍视频，橘猫的衣服和背包很容易穿帮。所以工作流强制先走 <strong style="color: #14212b;">“定妆图 → 场景首帧图 → AI 自己看图检查 → 再拍视频”</strong>：AI 先拿方案 B 画出 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">1920×1080</code> 的夕阳海阶首帧，并自己读取图片核对——确认宝蓝围巾、奶白斗篷、灰色旅行包、黄铜水壶、棕色短靴 5 处细节全对得上，才正式开拍第 1 镜：</p>
+<p style="margin: 16px 0 6px 0; text-align: center;"><img src="https://mmecoa.qpic.cn/mmecoa_jpg/4sR2aAIpYVsJD23E9bbWTapWMwJyWD52k6DNjMXiaHRZROZmLWLIfzIm2YTbfmYh4EEE6ytKsGZjLvAQzkFOytky3O4vGeGkvmeTK3wQjcu4/640?wx_fmt=jpeg&amp;from=appmsg" alt="第 1 镜夕阳海边石阶首帧关键帧" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2ece9; display: block; margin: 0 auto;" /></p>
+<p style="text-align: center; font-size: 12.5px; color: #7a8a99; margin: 0 0 18px 0;">▲ 图 2：第 1 镜夕阳海边石阶首帧关键帧</p>
+<p style="margin: 16px 0 10px 0; padding-left: 10px; border-left: 3px solid #0f6a5c; font-size: 15.5px; font-weight: 700; color: #0f6a5c; line-height: 1.4; text-align: left;">第 3 步：让 AI “看懂”视频 + 自动抽尾帧无缝续拍第 2 镜</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">第 1 镜视频生成后，插件在本地后台自动调用 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">ffmpeg</code> 等分截取 4 个关键画面，拼成一张 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">2×2</code> 验收宫格图（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">*_grid.jpg</code>）——相当于给纯文本 AI 装上了“审片眼睛”：</p>
+<p style="margin: 16px 0 6px 0; text-align: center;"><img src="https://mmecoa.qpic.cn/mmecoa_jpg/4sR2aAIpYVsD8T7OvsCI7yqyKE4xCficfDufoC7ZseckpAUUqEtdDiaZyGhUxVuWAMAY7oC0LefTL0pgibreK2uPoFzibZE67bmQgAFaopKXP6k/640?wx_fmt=jpeg&amp;from=appmsg" alt="第 1 镜《海边守望》四帧验收宫格" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2ece9; display: block; margin: 0 auto;" /></p>
+<p style="text-align: center; font-size: 12.5px; color: #7a8a99; margin: 0 0 18px 0;">▲ 图 3：第 1 镜《海边守望》四帧验收宫格</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">AI 看完这 4 帧，确认结尾橘猫依然稳稳背对镜头坐在石阶上，立刻触发 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">from_last_frame_of</code> 尾帧续拍：插件自动从第 1 镜成片里精准提取最后一帧作为第 2 镜首帧，无缝接拍「耳朵一动 → 转身甩开蓝围巾 → 沿石阶朝镜头笑眯眯跑来」：</p>
+<p style="margin: 16px 0 6px 0; text-align: center;"><img src="https://mmecoa.qpic.cn/sz_mmecoa_jpg/4sR2aAIpYVuBUB0GQULyvARBtUOBpibSc2cdASUxq54pPq0aic5YjHw3MTAcbsJXticW7iaibz1br2kbicUm7qP6jQOseOV9uu9XTwNAklEEwzUu8/640?wx_fmt=jpeg&amp;from=appmsg" alt="第 2 镜《转身奔来》尾帧续拍四帧验收宫格" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2ece9; display: block; margin: 0 auto;" /></p>
+<p style="text-align: center; font-size: 12.5px; color: #7a8a99; margin: 0 0 18px 0;">▲ 图 4：第 2 镜《转身奔来》尾帧续拍四帧验收宫格</p>
+<p style="margin: 16px 0 10px 0; padding-left: 10px; border-left: 3px solid #0f6a5c; font-size: 15.5px; font-weight: 700; color: #0f6a5c; line-height: 1.4; text-align: left;">第 4 步：自动修齐秒数，直出带音效的 8 秒完整成片</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">两段视频都拍完后，AI 准备拼接整片时自动检测了文件时长，发现两段原片直接拼会多出 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">0.13 秒</code>（AI 视频编码常见的微小尾帧误差），于是主动把每镜精确裁齐到 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">4.000 秒</code> 再合轨，最终直接交付了一支严格 <strong style="color: #14212b;"><code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">8.000 秒</code>、带同步海浪声和猫叫声的完整 MP4</strong>：</p>
+<p style="margin: 16px 0 6px 0; text-align: center;"><img src="https://mmecoa.qpic.cn/sz_mmecoa_jpg/4sR2aAIpYVvYGXXjMu9szYmet72DlxZia7J0BXJ5E5efgx97Em1wVop36eE8oNVaCAHWcJKWpLwYFEKcwe23l6XF7dUHjQxvF7nIgBhXicAOQ/640?wx_fmt=jpeg&amp;from=appmsg" alt="DSH 桌面端自动交付成片与验收实机截图" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2ece9; display: block; margin: 0 auto;" /></p>
+<p style="text-align: center; font-size: 12.5px; color: #7a8a99; margin: 0 0 18px 0;">▲ 图 5：DSH 桌面端自动交付成片与验收实机截图</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">整个过程用时 5 分 27 秒，底部可以看到主会话<strong style="color: #14212b;">缓存命中依然保持在 95%</strong>，全程零手工截帧、零开剪辑软件。</p>
+<section style="margin: 26px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2ece9;"><span style="display: inline-block; background-color: #0f6a5c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle;">03</span><span style="font-size: 17px; font-weight: 700; color: #14212b; vertical-align: middle;">三、实测二：电商视觉工作流（批量抽卡 + 自动排雷 + 主图选型建议）</span></section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">对电商运营和视觉设计来说，出主图最怕两件事：一是画面里乱冒假文字/水印，二是出了一堆图不知道选哪张转化更好。</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">在工程实现上，我们也顺手填了一个大模型常见的小坑：实测中模型调用批量生图工具时，偶尔会把多条提示词的数组参数（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">prompts</code>）错写成单数（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">prompt</code>）导致报错中断。我们在插件底层做了<strong style="color: #14212b;">参数自动兼容与幂等防重（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">Idempotency-Key</code>）</strong>——既不中断流程，也防止网络重试造成重复扣费。</p>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">在 DSH 里直接发一句大白话：</p>
+<section style="background-color: #f4f8f7; border-left: 3px solid #0f6a5c; border-radius: 6px; padding: 12px 16px; margin: 0 0 18px 0; font-size: 14.5px; line-height: 1.85; color: #2b3440; text-align: left;">「按深空渡电商视觉工作流，帮我批量生成 2 张不同场景的『磨砂极简白色陶瓷咖啡杯放在清晨原木桌上』商品主图，拼网格给我挑。」</section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">插件走异步队列并发出图、自动拼好对比网格；随后 AI 逐张看图“排雷”（检查有没有乱码文字、假 Logo 或杯身变形），最后直接从<strong style="color: #14212b;">电商主图转化视角</strong>给出投放建议：</p>
+<p style="margin: 16px 0 6px 0; text-align: center;"><img src="https://mmecoa.qpic.cn/mmecoa_jpg/4sR2aAIpYVtmGdXiaOFNwwCUQMfZZLBBl9A5f338d4Hu7GQHQVqicagor8YzKo6u7eg0fSYp9Wvu2bQchDGuzlR0T6xo6ORSwSnPEhH2UyQRc/640?wx_fmt=jpeg&amp;from=appmsg" alt="磨砂白陶瓷咖啡杯电商主图双场景批量抽卡网格" style="max-width: 100%; border-radius: 8px; border: 1px solid #e2ece9; display: block; margin: 0 auto;" /></p>
+<p style="text-align: center; font-size: 12.5px; color: #7a8a99; margin: 0 0 18px 0;">▲ 图 6：磨砂白陶瓷咖啡杯电商主图双场景批量抽卡网格</p>
+<section style="background-color: #f8faf9; border: 1px solid #e2ece9; border-radius: 8px; padding: 12px 14px; margin: 0 0 20px 0;">
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">方案 1（左 · 室内窗边晨光）</strong>：产品主体更大更居中、背景干净、蒸汽和晨光质感突出 → 建议直接放<strong style="color: #14212b;">第一张主图</strong>；</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">方案 2（右 · 户外清晨露台）</strong>：环境留白和生活方式氛围更强 → 建议做<strong style="color: #14212b;">第二张主图或详情页场景图</strong>；</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong>选定主图后，不用重新上传图片，直接在同一个对话框里说“把方案 1 转成 5 秒展示视频”，就能顺手出商品短视频。</p>
+</section>
+<section style="margin: 26px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2ece9;"><span style="display: inline-block; background-color: #0f6a5c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle;">04</span><span style="font-size: 17px; font-weight: 700; color: #14212b; vertical-align: middle;">四、<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">v0.4.5</code> 顺带补齐的 3 个实用能力</span></section>
+<p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.85; color: #2b3440; text-align: left;">除了漫剧和电商两大工作流，这版还顺手加上了三个高频能力：</p>
+<section style="background-color: #f8faf9; border: 1px solid #e2ece9; border-radius: 8px; padding: 12px 14px; margin: 0 0 20px 0;">
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">1. </strong><strong style="color: #14212b;">支持可灵（Kling）样片一键转 1080P 正片</strong>：先用 480P 短样片确认动作和运镜，满意后只需说一句“把它转成 1080P 正片”，插件自动带上原任务 ID（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">draft_task_id</code>）直接升清，省去一上来就盲拍高分辨率的试错成本；</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">2. </strong><strong style="color: #14212b;">新增每日 AI 用量早报（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">GET /v1/usage/summary</code> + <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">shenkongdu_get_usage_summary</code>）</strong>：一键汇总近 24 小时 / 7 天 / 30 天的调用次数、缓存命中率、生图张数、视频秒数和按模型花费排行（支持子 Key 权限隔离）；挂到 DSH 左侧「自动化任务」里，每天早上自动收一份账单早报；</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">3. </strong><strong style="color: #14212b;">多模型同题盲测升级（<code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">shenkongdu_compare_models</code>）</strong>：同时让 DeepSeek / Qwen / GLM / Kimi 审阅同一份代码或文案时，同步给出每个模型的耗时、Token 用量与估算费用，选模型更直观。</p>
+</section>
+<section style="margin: 26px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2ece9;"><span style="display: inline-block; background-color: #0f6a5c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle;">05</span><span style="font-size: 17px; font-weight: 700; color: #14212b; vertical-align: middle;">五、30 秒安装 / 升级指南</span></section>
+<section style="background-color: #f8faf9; border: 1px solid #e2ece9; border-radius: 8px; padding: 12px 14px; margin: 0 0 20px 0;">
+<p style="margin: 0 0 8px 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">新用户安装</strong>：打开 DeepSeek Harness → 左侧 <strong style="color: #14212b;">插件</strong> → 右上角 <strong style="color: #14212b;">+ 添加插件</strong> → 输入 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">@sinogate/dsh-plugin-shenkongdu</code>（选中国大陆镜像源安装）→ 在 <strong style="color: #14212b;">设置 → 模型 → 深空渡 Shenkongdu</strong> 填入 API Key 即可生效。</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.75; color: #2b3440; text-align: left;"><strong style="color: #0f6a5c;">● </strong><strong style="color: #14212b;">老用户升级</strong>：打开 DSH 左侧 <strong style="color: #14212b;">插件</strong> → 点击 <strong style="color: #14212b;">重新检查</strong> 即可一键升级到 <code style="background-color: #eef4f3; color: #0b5247; padding: 1px 5px; border-radius: 4px; font-family: Menlo, Consolas, monospace; font-size: 13.5px;">v0.4.5</code>（已同步国内 npmmirror 镜像源）。</p>
+</section>
+<section style="margin: 26px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e2ece9;"><span style="display: inline-block; background-color: #0f6a5c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle;">06</span><span style="font-size: 17px; font-weight: 700; color: #14212b; vertical-align: middle;">相关链接</span></section>
+<section style="background-color: #f4f8f7; border: 1px solid #d7e6e2; border-radius: 8px; padding: 14px 16px; margin: 12px 0 18px 0; font-size: 14px; line-height: 1.9; color: #2b3440;">
+  <p style="margin: 0 0 6px 0; text-align: left;"><strong style="color: #0f6a5c;">● GitHub 开源仓库（MIT）：</strong><a href="https://github.com/sinogate-hq/dsh-plugin-shenkongdu" style="color: #0f6a5c; text-decoration: underline;">sinogate-hq/dsh-plugin-shenkongdu</a></p>
+  <p style="margin: 0 0 6px 0; text-align: left;"><strong style="color: #0f6a5c;">● 深空渡 DSH 完整接入文档：</strong><a href="https://shenkongdu.com/docs/use-cases/deepseek-harness?utm_source=wechat&amp;utm_medium=post&amp;utm_campaign=dsh_plugin" style="color: #0f6a5c; text-decoration: underline;">DeepSeek Harness 接入指南</a></p>
+  <p style="margin: 0; text-align: left;"><strong style="color: #0f6a5c;">● 深空渡官方插件索引源：</strong><a href="https://shenkongdu.com/dsh/index.json?utm_source=wechat&amp;utm_medium=post&amp;utm_campaign=dsh_plugin" style="color: #0f6a5c; text-decoration: underline;">官方插件索引</a></p>
+</section>
+</section>
+
+</div>
+<script>
+document.getElementById('copybtn').addEventListener('click', async () => {
+  const article = document.getElementById('wechat-article');
+  const status = document.getElementById('copystatus');
+  const range = document.createRange();
+  range.selectNode(article);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  if (!ok && navigator.clipboard && window.ClipboardItem) {
+    try {
+      const html = '<html><body><!--StartFragment-->' + article.outerHTML + '<!--EndFragment--></body></html>';
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], {type: 'text/html'}),
+        'text/plain': new Blob([article.innerText], {type: 'text/plain'})
+      })]);
+      ok = true;
+    } catch (e) {
+      status.textContent = '复制失败';
+      return;
+    }
+  }
+  status.textContent = ok ? '已复制' : '复制失败';
+});
+</script>
+</body>
+</html>
